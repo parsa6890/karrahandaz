@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کارراه‌انداز | مدیریت کارهای روزانه</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, sans-serif;
+            background: #f4f7f6;
+            color: #263b35;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .app {
+            background: white;
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px #0000000d;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            color: #16856a;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #84918c;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #e0e8e4;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #16856a;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            background: #16856a;
+            color: white;
+            padding: 0 20px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 25px;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f7faf8;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        li span {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        li.done span {
+            text-decoration: line-through;
+            color: #a0aaa5;
+        }
+
+        .check-btn {
+            color: #16856a;
+            background: #e5f5ee;
+            padding: 7px 10px;
+        }
+
+        .delete-btn {
+            color: #d94d4d;
+            background: #fff0f0;
+            padding: 7px 10px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #a0aaa5;
+            font-size: 13px;
+            padding: 20px 0;
+        }
+
+        footer {
+            text-align: center;
+            color: #a0aaa5;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="app">
+
+            <h1>کارراه‌انداز</h1>
+
+            <p class="subtitle">
+                کارهای امروزت رو مدیریت کن و با برنامه پیش برو.
+            </p>
+
+            <div class="input-group">
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="کار جدیدت رو بنویس..."
+                >
+
+                <button class="add-btn" onclick="addTask()">
+                    افزودن
+                </button>
+            </div>
+
+            <ul id="taskList"></ul>
+
+            <footer>
+                ساخته شده با کمک هوش مصنوعی | HUSHPARDAZ
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(
+            localStorage.getItem("karrah_tasks") || "[]"
+        );
+
+        function saveTasks() {
+            localStorage.setItem(
+                "karrah_tasks",
+                JSON.stringify(tasks)
+            );
+        }
+
+        function addTask() {
+            const input = document.getElementById("taskInput");
+            const title = input.value.trim();
+
+            if (!title) return;
+
+            tasks.push({
+                id: Date.now() + Math.random(),
+                title: title,
+                done: false
+            });
+
+            input.value = "";
+
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(task => {
+                if (task.id === id) {
+                    task.done = !task.done;
+                }
+                return task;
+            });
+
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+
+            saveTasks();
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const list = document.getElementById("taskList");
+
+            list.innerHTML = "";
+
+            if (tasks.length === 0) {
+                list.innerHTML =
+                    '<p class="empty">هنوز کاری اضافه نکردی!</p>';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const item = document.createElement("li");
+
+                if (task.done) {
+                    item.classList.add("done");
+                }
+
+                const title = document.createElement("span");
+                title.textContent = task.title;
+
+                const check = document.createElement("button");
+                check.className = "check-btn";
+                check.textContent = task.done ? "برگشت" : "انجام شد";
+                check.onclick = () => toggleTask(task.id);
+
+                const remove = document.createElement("button");
+                remove.className = "delete-btn";
+                remove.textContent = "حذف";
+                remove.onclick = () => deleteTask(task.id);
+
+                item.append(title, check, remove);
+                list.appendChild(item);
+            });
+        }
+
+        document.getElementById("taskInput")
+            .addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    addTask();
+                }
+            });
+
+        renderTasks();
+    </script>
+
+</body>
+</html>
